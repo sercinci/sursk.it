@@ -48,7 +48,15 @@ const withoutFairy = (types) => {
   return kept.length ? kept : ["normal"];
 };
 
-const server = await createServer({ root: frontendDir, server: { middlewareMode: true }, appType: "custom", logLevel: "error" });
+const server = await createServer({
+  root: frontendDir,
+  server: { middlewareMode: true },
+  appType: "custom",
+  logLevel: "error",
+  // Only a few modules are loaded, so skip the browser dependency scan: it would still be running,
+  // and fail noisily, when the server closes.
+  optimizeDeps: { noDiscovery: true },
+});
 try {
   const engine = await server.ssrLoadModule("/src/utils/pokemmoDamage.ts");
   const chart = await server.ssrLoadModule("/src/constants/typeEffectiveness.ts");
