@@ -12,7 +12,6 @@ from starlette.middleware.sessions import SessionMiddleware
 
 from app.api.auth_routes import router as auth_router
 from app.api.routes import router as api_router
-from app.api.surskit_routes import router as surskit_router
 from app.core.config import APP_DOMAIN, APP_NAME, DATA_DIR, IS_PROD, SESSION_SECRET_KEY, STATIC_DIR
 from app.providers.repository import DataRepository
 from app.schemas.common import failure, success
@@ -79,7 +78,6 @@ async def validation_exception_handler(
 
 app.include_router(api_router, prefix="/api", tags=["pokedex"])
 app.include_router(auth_router, prefix="/api", tags=["auth"])
-app.include_router(surskit_router, prefix="/api", tags=["surskit"])
 
 
 if STATIC_DIR.exists():

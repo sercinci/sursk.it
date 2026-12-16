@@ -91,7 +91,6 @@ async def callback(
         raise HTTPException(status_code=503, detail="OAuth provider unreachable") from exc
 
     request.session["access_token"] = tokens["access_token"]
-    request.session["refresh_token"] = tokens.get("refresh_token")
     request.session["user"] = {
         "sub": userinfo.get("sub"),
         "name": userinfo.get("name"),

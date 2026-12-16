@@ -72,27 +72,6 @@ async def fetch_userinfo(config: dict[str, Any], access_token: str) -> dict[str,
         return resp.json()
 
 
-async def refresh_access_token(
-    config: dict[str, Any],
-    client_id: str,
-    client_secret: str,
-    refresh_token: str,
-) -> dict[str, Any]:
-    async with httpx.AsyncClient() as client:
-        resp = await client.post(
-            config["token_endpoint"],
-            data={
-                "grant_type": "refresh_token",
-                "refresh_token": refresh_token,
-                "client_id": client_id,
-                "client_secret": client_secret,
-            },
-            timeout=15.0,
-        )
-        resp.raise_for_status()
-        return resp.json()
-
-
 async def revoke_token(
     config: dict[str, Any],
     token: str,
