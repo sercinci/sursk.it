@@ -54,6 +54,9 @@ class PokemonService:
     def list_pokemmo_hoenn_locations(self, locale: str = "en") -> list[Location]:
         return self.repository.list_pokemmo_hoenn_locations(locale=locale)
 
+    def list_hoenn_encounters(self, locale: str = "en") -> list[LocationDetail]:
+        return self.repository.list_hoenn_encounters(locale=locale)
+
     def get_pokemmo_hoenn_location(
         self,
         location_name: str,

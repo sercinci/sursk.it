@@ -32,6 +32,11 @@ cd frontend && npm run build    # outputs to frontend/dist/
 # In Docker the dist is copied to backend/static/ automatically
 ```
 
+**Regenerate damage parity fixture** (after changing the damage formula):
+```bash
+cd frontend && npm run build:damage-fixtures
+```
+
 **Regenerate data** (run in order, calls external APIs):
 ```bash
 python3 scripts/build_data.py
@@ -42,7 +47,7 @@ python3 scripts/build_it_localization.py
 
 ## Architecture
 
-This is a monorepo with a FastAPI backend and a Vue 3 frontend deployed as a single Docker container.
+This is a monorepo with a FastAPI backend (REST API + MCP server) and a Vue 3 frontend deployed as a single Docker container.
 
 ### Backend (`backend/`)
 
@@ -50,6 +55,8 @@ This is a monorepo with a FastAPI backend and a Vue 3 frontend deployed as a sin
 - **Layers**: `api/routes.py` → `services/pokemon_service.py` → `providers/repository.py` → `app/data/*.json`
 - **API envelope**: All responses use `ApiEnvelope[T]` with `data`, `meta`, and `error` fields. Use `success()` / `failure()` helpers from `app/schemas/common.py` — never return raw dicts from route handlers.
 - **Locale**: Resolved per-request in `app/core/locale.py` via `?lang=` query param or `Accept-Language` header; passed as a dependency to routes and down to the service/repository.
+- **MCP server** (`app/mcp/`): Public, read-only, stateless streamable HTTP at `/mcp`, so Claude/Codex can query data and run simulations. Tools in `server.py` are thin wrappers over `BattleService` / `PokemonService`; raise `InvalidRequest` for user-fixable input so the assistant gets a readable error. MCP responses do not use `ApiEnvelope`. The session manager can run only once, so it is built inside the app lifespan.
+- **Battle engine** (`app/battle/`): `damage.py` is a port of `frontend/src/utils/pokemmoDamage.ts`. Change both together, then regenerate the parity fixture; `test_damage_parity.py` compares them. `duel.py` is the Monte Carlo 1v1 simulator on top of it. Effects that are not modeled must be reported in the response `notes`, never silently ignored.
 - **SPA serving**: In production, if `backend/static/` exists, FastAPI mounts it as an SPA (all unknown paths → `index.html`) via the custom `SPAStaticFiles` class in `main.py`.
 
 ### Frontend (`frontend/src/`)
@@ -58,7 +65,7 @@ This is a monorepo with a FastAPI backend and a Vue 3 frontend deployed as a sin
 - **`@` alias** resolves to `frontend/src/`.
 - **API client** (`src/api/client.ts`): All calls go through `request<T>()` which hits `VITE_API_BASE` (default `/api`) and appends `?lang=` automatically. Evolution chains are the only data fetched directly from PokeAPI (client-side), not from the backend.
 - **Types** (`src/types.ts`): Single source of truth for all API response shapes; mirrors Pydantic schemas in `backend/app/schemas/domain.py`.
-- **Dev proxy**: Vite proxies `/api` → `http://localhost:8000`, so no CORS issues during development.
+- **Dev proxy**: Vite proxies `/api` and `/mcp` → `http://localhost:8000`, so no CORS issues during development.
 
 ### Data pipeline
 

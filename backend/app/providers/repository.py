@@ -717,6 +717,27 @@ class DataRepository:
         ]
         return sorted(rows, key=lambda location: location.name)
 
+    def list_hoenn_encounters(self, locale: str = "en") -> list[LocationDetail]:
+        """Every Hoenn location with its capturable encounters, without map imagery."""
+        self._reload_pokemmo_hoenn_locations()
+        return [
+            LocationDetail(
+                name=name,
+                display_name=self._localized_location_display_name(name, locale),
+                source_url=detail.source_url,
+                encounters=self._localize_encounters(
+                    [
+                        encounter
+                        for encounter in detail.encounters
+                        if encounter.pokemon_id not in NON_CAPTURABLE_POKEMON_IDS
+                    ],
+                    name,
+                    locale,
+                ),
+            )
+            for name, detail in sorted(self.pokemmo_hoenn_by_name.items())
+        ]
+
     def get_pokemmo_hoenn_location(
         self,
         location_name: str,

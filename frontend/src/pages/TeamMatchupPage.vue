@@ -617,6 +617,8 @@
 
     </template>
 
+    <McpConnectCard :my-team="myTeam" :opp-team="oppTeam" />
+
   </div>
 </template>
 
@@ -631,6 +633,7 @@ import { t, labelType, labelStatShort, useLocale } from "@/i18n";
 import { getTypeChipStyle } from "@/constants/pokemonTypes";
 import { getAttackMultiplierForTypes } from "@/constants/typeEffectiveness";
 import { useDebouncedValue } from "@/composables/useDebouncedValue";
+import McpConnectCard from "@/components/McpConnectCard.vue";
 import { STORED_TEAM_MAX_MEMBERS, loadStoredTeams, type StoredTeam } from "@/utils/localTeams";
 
 const route = useRoute();

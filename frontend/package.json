@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:damage-fixtures": "node scripts/build-damage-fixtures.mjs"
   },
   "dependencies": {
     "@tanstack/vue-query": "5.80.2",
