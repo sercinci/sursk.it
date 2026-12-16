@@ -241,6 +241,21 @@ const UI_MESSAGES: Record<AppLocale, Record<string, string>> = {
     "team.stats_avg_note": "Average base stats across loaded team members.",
     "team.section.speed": "Speed Tiers",
     "team.speed_tier_note": "Lv. 50, neutral nature, 252 EVs, 31 IVs. Blue = your team, yellow = opponent.",
+    "mcp.eyebrow": "MCP server",
+    "mcp.title": "Simulate this matchup with Claude or Codex",
+    "mcp.description":
+      "Connect your own assistant to Sursk.it. It can run 1v1 and team simulations, calculate damage, and answer questions about PokeMMO Pokémon, moves, and encounters. Free, with no login or API key.",
+    "mcp.step_connect": "Connect once",
+    "mcp.other_client": "Other clients",
+    "mcp.other_hint": "Add this URL as a remote (streamable HTTP) MCP server. On claude.ai, add it as a custom connector.",
+    "mcp.step_ask": "Ask about your teams",
+    "mcp.teams_missing": "Add Pokémon to both teams to get a ready-made prompt.",
+    "mcp.copy": "Copy",
+    "mcp.copied": "Copied",
+    "mcp.copy_failed": "Copying was blocked. Select the text and copy it manually.",
+    "mcp.prompt":
+      "Use the sursk.it MCP tools to prepare a PokeMMO battle plan.\nMy team: {my}\nOpponent team: {opp}\nStart with analyze_team_matchup, then check the deciding pairings. Tell me who is favoured, my best lead, the biggest threats with my best answer to each, and a game plan.",
+
     "team.stored.eyebrow": "Local storage",
     "team.stored.title": "Stored Teams",
     "team.stored.subtitle": "Save your current team locally with IVs, EVs, nature, ability, and up to four known moves per Pokémon.",
@@ -531,6 +546,21 @@ const UI_MESSAGES: Record<AppLocale, Record<string, string>> = {
     "team.stats_avg_note": "Media delle statistiche base tra i membri del team caricati.",
     "team.section.speed": "Livelli di velocità",
     "team.speed_tier_note": "Lv. 50, natura neutrale, 252 EV, 31 IV. Blu = tuo team, giallo = avversario.",
+    "mcp.eyebrow": "Server MCP",
+    "mcp.title": "Simula questo matchup con Claude o Codex",
+    "mcp.description":
+      "Collega il tuo assistente a Sursk.it. Può simulare scontri 1v1 e tra team, calcolare i danni e rispondere a domande su Pokémon, mosse e incontri di PokeMMO. Gratis, senza login né chiavi API.",
+    "mcp.step_connect": "Collega una volta",
+    "mcp.other_client": "Altri client",
+    "mcp.other_hint": "Aggiungi questo URL come server MCP remoto (streamable HTTP). Su claude.ai, aggiungilo come connettore personalizzato.",
+    "mcp.step_ask": "Chiedi dei tuoi team",
+    "mcp.teams_missing": "Aggiungi Pokémon a entrambi i team per ottenere un prompt già pronto.",
+    "mcp.copy": "Copia",
+    "mcp.copied": "Copiato",
+    "mcp.copy_failed": "Copia bloccata. Seleziona il testo e copialo manualmente.",
+    "mcp.prompt":
+      "Usa gli strumenti MCP di sursk.it per preparare un piano di battaglia PokeMMO.\nIl mio team: {my}\nTeam avversario: {opp}\nParti da analyze_team_matchup, poi verifica gli scontri decisivi. Dimmi chi è favorito, il miglior lead, le minacce principali con la mia risposta migliore per ognuna e un piano di gioco.",
+
     "team.stored.eyebrow": "Archivio locale",
     "team.stored.title": "Team salvati",
     "team.stored.subtitle": "Salva il team corrente in locale con IV, EV, natura, abilità e fino a quattro mosse per Pokémon.",

@@ -6,11 +6,15 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?logo=typescript&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-black)
 
-[Sursk.it](https://sursk.it) is a full-stack Pokemon data application focused on a Gen 3 PokeMMO workflow.
+[Sursk.it](https://sursk.it) is a Pokemon data and battle-prep app for PokeMMO players, focused on Gen 3 and Hoenn.
+Use it in the browser, or connect Claude, Codex or another assistant to its [MCP server](#mcp-server) and ask
+questions or run battle simulations in plain language.
+
 It ships as a monorepo with:
 
 - a FastAPI backend that serves prebuilt JSON datasets
 - a Vue 3 frontend for fast browsing/search
+- an MCP server with data lookup and battle simulation tools
 - build scripts that regenerate Pokemon/move/location/localization data
 
 The repository is open to community contributions.
@@ -19,6 +23,7 @@ The repository is open to community contributions.
 
 - [Why this project exists](#why-this-project-exists)
 - [Features](#features)
+- [MCP server](#mcp-server)
 - [Architecture](#architecture)
 - [Repository layout](#repository-layout)
 - [Requirements](#requirements)
@@ -57,14 +62,71 @@ Current branding/domain in the codebase:
   - TM purchase metadata for Hoenn
   - legacy type normalization (Fairy -> Normal for PokeMMO compatibility)
 - Hoenn location listing/detail endpoints with encounter tables, map links, and birdview images.
+- Pokemon comparison with a damage calculator.
+- Team matchup page with type coverage, average stats and speed tiers, plus teams saved in the browser.
+- Public, read-only MCP server with battle simulations (see [MCP server](#mcp-server)).
 - English and Italian localization flow for API and UI.
 - SPA served by the backend in production (single container deployment).
+
+## MCP server
+
+The backend exposes a [Model Context Protocol](https://modelcontextprotocol.io) server at `/mcp`
+(streamable HTTP, stateless). It is read-only and needs no account or API key.
+
+### Connect
+
+Claude Code:
+
+```bash
+claude mcp add --transport http surskit https://sursk.it/mcp
+```
+
+Codex:
+
+```bash
+codex mcp add surskit --url https://sursk.it/mcp
+```
+
+Claude on web or desktop: add a custom connector with the URL `https://sursk.it/mcp`.
+
+For local development use `http://localhost:8000/mcp`.
+
+Then ask, for example:
+
+> Simulate my Metagross, Swampert and Flygon against Salamence, Milotic and Aggron. Who should I lead with?
+
+### Tools
+
+| Tool | Purpose |
+| --- | --- |
+| `search_pokemon` | Find Pokemon by name, type, move, EV yield |
+| `get_pokemon` | Stats, abilities, type matchups |
+| `list_pokemon_moves` | Legal moves and how they are learned |
+| `search_moves` | Find moves by type, category, power, priority |
+| `get_move` | Move details, learners, TM purchase data |
+| `find_hoenn_encounters` | Where to catch a Pokemon, or what lives in a location |
+| `calculate_damage` | Damage range and KO chances for one move |
+| `simulate_duel` | Monte Carlo 1v1 between two builds |
+| `analyze_team_matchup` | Every pairing between two teams, threats and answers |
+
+The `team_battle_plan` prompt walks an assistant through a full team matchup.
+
+Names are accepted in English or Italian. Moves and abilities are validated against the dataset. Anything
+left out of a build (EVs, nature, ability, moves) is assumed and listed in the response.
+
+### Simulation limits
+
+Duels are 1v1 damage races: no switching, held items, status or setup moves, or chance-based secondary
+effects. Recoil is applied, but not weighed when choosing a move. Win rates are matchup indicators, not battle predictions.
+
+Teams are limited to 12 Pokemon per side.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
     A["Vue 3 Frontend (Vite)"] -->|"/api"| B["FastAPI Backend"]
+    G["Claude / Codex (MCP client)"] -->|"/mcp"| B
     B --> C["DataRepository (in-memory indexes)"]
     C --> D["backend/app/data/*.json"]
     E["scripts/*.py"] --> D
@@ -85,8 +147,10 @@ flowchart LR
 ├── backend/
 │   ├── app/
 │   │   ├── api/               # FastAPI routes and dependencies
+│   │   ├── battle/            # damage engine and 1v1 duel simulator
 │   │   ├── core/              # app config + locale resolution
 │   │   ├── data/              # committed JSON datasets
+│   │   ├── mcp/               # MCP server: tools, prompt, HTTP endpoint
 │   │   ├── providers/         # repository/data access layer
 │   │   ├── schemas/           # pydantic models and API envelope
 │   │   └── services/          # service layer
@@ -94,6 +158,7 @@ flowchart LR
 │   ├── requirements-dev.txt
 │   └── tests/
 ├── frontend/
+│   ├── scripts/               # damage parity fixture builder
 │   ├── src/
 │   │   ├── api/               # typed API client
 │   │   ├── components/
@@ -123,8 +188,8 @@ Optional:
 ### 1) Clone and create Python environment
 
 ```bash
-git clone <your-fork-or-this-repo-url>
-cd surskit
+git clone https://github.com/sercinci/sursk.it.git
+cd sursk.it
 python3.14 -m venv .venv
 source .venv/bin/activate
 pip install -r backend/requirements-dev.txt
@@ -149,7 +214,7 @@ npm run dev
 ```
 
 Frontend URL: `http://localhost:5173`  
-Vite proxies `/api` to `http://localhost:8000`.
+Vite proxies `/api` and `/mcp` to `http://localhost:8000`.
 
 ### Makefile shortcuts
 
@@ -171,6 +236,18 @@ make build-data
 | `APP_NAME` | `Sursk.it` | App name returned by root fallback response |
 | `APP_DOMAIN` | `sursk.it` | Domain metadata returned by root fallback response |
 | `FRONTEND_DIST` | `backend/static` | Folder mounted as SPA assets |
+
+Login is optional locally. To enable it, copy `.env.example` to `.env` and fill in your own values. Never commit `.env`.
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `XCORE_CLIENT_ID` | empty | OAuth client id. Login returns `503` without it |
+| `XCORE_CLIENT_SECRET` | empty | OAuth client secret |
+| `XCORE_BASE_URL` | see `config.py` | OAuth provider base URL |
+| `XCORE_REDIRECT_URI` | `http://localhost:5173/api/auth/callback` | OAuth callback URL |
+| `SESSION_SECRET_KEY` | empty | Signs the session cookie. Required on Render |
+
+The MCP server and the data API work without any of these.
 
 ### Frontend environment variables
 
@@ -291,7 +368,17 @@ source .venv/bin/activate
 pytest
 ```
 
-Current automated tests focus on API smoke/behavior checks (filters, localization, envelope shape).
+The suite covers API behavior (filters, localization, envelope shape), the MCP server over HTTP, the duel
+simulator, and parity between the two damage engines.
+
+The damage formula exists twice: `frontend/src/utils/pokemmoDamage.ts` (site calculator) and
+`backend/app/battle/damage.py` (MCP tools). `backend/tests/fixtures/damage_parity.json` holds results from
+the TypeScript engine, and the Python engine must reproduce them. After changing the formula, update both
+engines and regenerate the fixture:
+
+```bash
+cd frontend && npm run build:damage-fixtures
+```
 
 ## Build and deployment
 
