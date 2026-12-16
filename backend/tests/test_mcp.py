@@ -45,6 +45,8 @@ def test_initialize_and_discover_read_only_tools() -> None:
 
         tools = {tool["name"]: tool for tool in rpc(client, "tools/list")["tools"]}
         assert set(tools) == {
+            "get_battle_rules",
+            "search_items",
             "search_pokemon",
             "get_pokemon",
             "list_pokemon_moves",
@@ -89,6 +91,30 @@ def test_data_tools() -> None:
 
         learnset = data(call(client, "list_pokemon_moves", pokemon=373, category="special"))
         assert all(move["category"] == "special" for move in learnset["moves"])
+
+
+def test_rules_are_defaults_and_say_what_is_covered() -> None:
+    with TestClient(app) as client:
+        rules = data(call(client, "get_battle_rules"))
+        assert "replaces the matching default" in rules["precedence"]
+        assert set(rules["clauses"]) == {"evasion", "sleep", "ohko", "species", "summon"}
+        assert rules["source_updated"]
+        assert "not the whole game" in rules["coverage"]
+
+        missing = call(client, "get_pokemon", pokemon="charizard")
+        assert missing["isError"]
+        assert "can still exist in PokeMMO" in missing["content"][0]["text"]
+
+
+def test_items_are_searchable_in_both_languages() -> None:
+    with TestClient(app) as client:
+        found = data(call(client, "search_items", query="Avanzi", lang="it"))
+        assert [item["name"] for item in found["items"]] == ["leftovers"]
+        assert found["items"][0]["display_name"] == "Avanzi"
+
+        speed = data(call(client, "search_items", query="speed", simulated_only=True))
+        assert "choice-scarf" in [item["name"] for item in speed["items"]]
+        assert all(item["simulated"] for item in speed["items"])
 
 
 def test_encounters_by_pokemon_and_localized_location() -> None:

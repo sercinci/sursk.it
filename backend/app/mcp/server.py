@@ -18,8 +18,10 @@ from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
+from app.battle.items import ITEMS
 from app.battle.move_effects import NOT_SIMULATED
 from app.battle.type_chart import defensive_profile
+from app.core.config import DATA_DIR
 from app.schemas.battle import MoveRules, PokemonBuild, Weather
 from app.schemas.domain import LocationDetail, PokemonMove
 from app.services.battle_service import BattleService, learn_sources
@@ -37,9 +39,19 @@ WeatherParam = Annotated[
 ]
 Team = Annotated[list[PokemonBuild], Field(min_length=1, max_length=MAX_TEAM_SIZE)]
 
+BATTLE_RULES = json.loads((DATA_DIR / "battle_rules.json").read_text(encoding="utf-8"))
+RULES_PRECEDENCE = (
+    "These are the defaults. Any rule the user states (level, allowed or banned Pokemon, moves, "
+    "abilities or items, team size, clauses, changes between games) replaces the matching default. "
+    "If the user mentions a tournament or custom format without giving its rules, ask for them."
+)
+
 INSTRUCTIONS = """\
 PokeMMO Pokedex data and battle simulations (Hoenn-centred dataset, Gen 5 mechanics).
 
+- {coverage}
+- Before advising on a team or match, call get_battle_rules. Those PokeMMO rules are the default;
+  rules the user gives replace them.
 - PokeMMO differs from the main games: learnsets, some stats and move data are its own, there is
   no Fairy type, and there are no Mega Evolutions, Z-moves or Dynamax. Trust these tools over
   memory for types, effectiveness, learnsets and damage.
@@ -48,8 +60,10 @@ PokeMMO Pokedex data and battle simulations (Hoenn-centred dataset, Gen 5 mechan
   the pairings that decide it.
 - Unknown abilities, moves and spreads are allowed. Results list what was "assumed"; tell the
   user about assumptions that matter and ask for the real set when it would change the answer.
-- Simulations are 1v1 damage races without switching, items, status or setup moves. Account for
-  those yourself and present win rates as indicators, not predictions.
+- Pass held items in builds when known; look up PokeMMO's versions with search_items, since some
+  effects and names differ from the main games.
+- Simulations are 1v1 damage races without switching, status or setup moves. Account for those
+  yourself and present win rates as indicators, not predictions.
 """
 
 BATTLE_PLAN_PROMPT = """\
@@ -58,8 +72,10 @@ Prepare a PokeMMO battle plan using the sursk.it tools.
 My team: {my_team}
 Opponent team: {opponent_team}
 {constraints}
-1. Call analyze_team_matchup with everything known about both teams (level, ability, nature, EVs,
-   moves). If my list has more than 6 Pokemon it is a pool: choose 6 and say why the rest stay
+0. Call get_battle_rules. Any constraint I gave replaces the matching default. Leave out anything
+   the resulting rules forbid, and say which rules you used.
+1. Call analyze_team_matchup with everything known about both teams (level, ability, item, nature,
+   EVs, moves). If my list has more than 6 Pokemon it is a pool: choose 6 and say why the rest stay
    on the bench. Use suggested_six as a starting point, not as the answer.
 2. Check the pairings that decide the match with simulate_duel or calculate_damage, covering each
    possible opponent ability when it changes the outcome.
@@ -89,8 +105,8 @@ def build_mcp_server(battle: BattleService) -> MCPServer:
     server = MCPServer(
         name="sursk.it",
         title="Sursk.it PokeMMO",
-        version="1.0.0",
-        instructions=INSTRUCTIONS,
+        version="1.1.0",
+        instructions=INSTRUCTIONS.format(coverage=battle.coverage),
         website_url="https://sursk.it",
     )
     simulations = anyio.CapacityLimiter(MAX_CONCURRENT_SIMULATIONS)
@@ -135,6 +151,48 @@ def build_mcp_server(battle: BattleService) -> MCPServer:
         if move.true_damage or move.name in NOT_SIMULATED:
             row["special_damage"] = NOT_SIMULATED.get(move.name, "fixed damage")
         return row
+
+    # ── Rules ───────────────────────────────────────────────────────────────
+
+    @tool("Get battle rules")
+    def get_battle_rules() -> dict:
+        """Standard PokeMMO PvP clauses and bans, and what this server covers.
+
+        Call it before giving team or battle advice. Rules stated by the user take precedence.
+        """
+        return {
+            "precedence": RULES_PRECEDENCE,
+            **BATTLE_RULES,
+            "enforced_by_tools": (
+                "Nothing here is enforced by the simulations. Apply move limits with the rules "
+                "argument (level_cap, exclude_tutor, exclude_egg) and check the rest yourself."
+            ),
+            "coverage": battle.coverage,
+        }
+
+    @tool("Search held items")
+    def search_items(
+        query: Annotated[
+            str | None, Field(description="Part of a name or effect, e.g. 'berry' or 'speed'")
+        ] = None,
+        simulated_only: Annotated[
+            bool, Field(description="Only items the simulations apply")
+        ] = False,
+        lang: Lang = "en",
+    ) -> dict:
+        """Held items that matter in battle, with their PokeMMO effect."""
+        words = (query or "").lower().replace("-", " ").split()
+        rows = []
+        for item in ITEMS.values():
+            text = " ".join((item.name, item.italian, item.effect, *item.aliases))
+            if (item.simulated or not simulated_only) and all(
+                word in text.lower().replace("-", " ") for word in words
+            ):
+                row = {"name": item.name, "effect": item.effect, "simulated": item.simulated}
+                if lang == "it":
+                    row["display_name"] = item.italian
+                rows.append(row)
+        return {"total": len(rows), "items": rows}
 
     # ── Data ────────────────────────────────────────────────────────────────
 
@@ -328,7 +386,7 @@ def build_mcp_server(battle: BattleService) -> MCPServer:
     ) -> dict:
         """Exact damage rolls and KO chances of one move, for every relevant ability combination.
 
-        Same engine as the Compare page on sursk.it. Held items are not modeled.
+        Same engine as the Compare page on sursk.it, plus held items when given.
         """
         return battle.calculate_damage(
             attacker, defender, move, weather, critical, power_override, type_override
@@ -347,7 +405,7 @@ def build_mcp_server(battle: BattleService) -> MCPServer:
 
         Both sides attack with their best move every turn. Models damage rolls, accuracy, critical
         hits, priority, recoil, drain, recharge and charge turns, guaranteed stat changes, weather
-        and most relevant abilities. Unknown abilities produce one scenario each.
+        held items and most relevant abilities. Unknown abilities produce one scenario each.
         """
         return battle.simulate_duel(
             mine, opponent, rules or MoveRules(), weather, iterations, seed

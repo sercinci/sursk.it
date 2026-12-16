@@ -7,6 +7,7 @@ from functools import lru_cache
 
 from app.battle import damage as engine
 from app.battle.duel import DUEL_ABILITIES, Combatant, Duel, DuelResult, resolve_weather
+from app.battle.items import ITEMS, HeldItem
 from app.battle.move_effects import (
     MULTI_HIT_MOVES,
     NOT_SIMULATED,
@@ -73,7 +74,7 @@ ENGINE_ABILITIES = frozenset(
 SIMULATED_ABILITIES = ENGINE_ABILITIES | DUEL_ABILITIES
 
 SIMULATION_LIMITS = (
-    "1v1 damage race at fixed positions: no switching, held items, status or setup moves, "
+    "1v1 damage race at fixed positions: no switching, status or setup moves, "
     "flinches or other chance-based secondary effects. Treat win rates as matchup "
     "indicators, not battle predictions."
 )
@@ -139,6 +140,13 @@ class BattleService:
         for alias, move in repository.moves_by_name.items():
             self.move_index.add(alias, move.name)
 
+        self.item_index: NameIndex[HeldItem] = NameIndex("held item")
+        for item in ITEMS.values():
+            self.item_index.add(item.name, item)
+        for item in ITEMS.values():
+            for alias in (item.italian, *item.aliases):
+                self.item_index.add(alias, item)
+
         # Bound per instance: the dataset is immutable once loaded.
         self.learnset = lru_cache(maxsize=None)(self._learnset)
 
@@ -149,9 +157,20 @@ class BattleService:
         if text.isdigit():
             pokemon = self.pokemon_service.get_pokemon(int(text))
             if pokemon is None:
-                raise InvalidRequest(f"No Pokemon with dex number {int(text)} in the dataset.")
+                raise InvalidRequest(f"No data for dex number {int(text)}. {self.coverage}")
             return pokemon
-        return self.pokemon_index.find(text)
+        try:
+            return self.pokemon_index.find(text)
+        except LookupFailed as exc:
+            raise LookupFailed(f"{exc} {self.coverage}") from exc
+
+    @property
+    def coverage(self) -> str:
+        total = len(self.pokemon_service.repository.pokemon)
+        return (
+            f"This dataset covers {total} Pokemon for Hoenn play, not the whole game: "
+            "a missing Pokemon can still exist in PokeMMO."
+        )
 
     def find_move(self, name: str) -> Move:
         return self.pokemon_service.repository.moves_by_name[self.move_index.find(name)]
@@ -184,6 +203,9 @@ class BattleService:
             assumptions.append(f"level {level}")
 
         ability = self._resolve_ability(pokemon, build.ability)
+        item = self.item_index.find(build.item) if build.item else None
+        if item is None:
+            assumptions.append("no held item")
         moves = self._resolve_moves(pokemon, build.moves, rules)
 
         evs = build.evs.by_stat() if build.evs else {}
@@ -214,6 +236,7 @@ class BattleService:
                 decreased_stat=decreased,
                 status=build.status,
                 ability=ability,
+                item=item.name if item else None,
                 spikes=build.spikes,
                 stealth_rock=build.stealth_rock,
             ),
@@ -282,6 +305,7 @@ class BattleService:
             "types": build.pokemon.types,
             "level": settings.level,
             "ability": settings.ability or [ability.name for ability in build.pokemon.abilities],
+            **({"item": settings.item} if settings.item else {}),
             "nature": build.nature or "neutral",
             "evs": {stat: value for stat, value in settings.evs.items() if value},
             "stats": {
@@ -351,7 +375,11 @@ class BattleService:
                 )
             results.append(self._describe_damage(mine, theirs, result))
 
-        notes = self._ability_notes(attacker)
+        notes = [
+            *self._ability_notes(attacker),
+            *self._item_notes(attacker),
+            *self._item_notes(defender),
+        ]
         if move.category == "physical" and "intimidate" in self._ability_names(defender):
             notes.append("Intimidate is not applied here; pass attacker stages.attack = -1 for it.")
         if move.name in NOT_SIMULATED and move.name not in VARIABLE_POWER_MOVES:
@@ -391,11 +419,16 @@ class BattleService:
         optional = {
             "blocked_by_ability": result.ability_blocked_by,
             "critical_blocked_by": result.critical_blocked_by,
+            "blocked_by_item": result.item_blocked,
             "survives_with_sturdy": result.sturdy_blocked_ohko,
+            "survives_with_focus_sash": result.sash_blocked_ohko,
+            "item_multiplier": round(result.item_multiplier, 3) if result.item_multiplier != 1 else 0,
+            "first_hit_uses_up_item": result.gem_used or result.resist_berry_used,
             "entry_hazard_damage": result.entry_hazard_damage,
             "end_of_turn_damage": result.weather_residual_damage
             + result.status_residual_damage
-            + result.ability_residual_damage,
+            + result.ability_residual_damage
+            + result.item_residual_damage,
             "ability_modifiers": {item.ability: item.multiplier for item in result.ability_modifiers},
         }
         details.update({key: value for key, value in optional.items() if value})
@@ -505,8 +538,20 @@ class BattleService:
             if name in UNMODELED_DAMAGE_ABILITIES
         ]
 
+    @staticmethod
+    def _item_notes(build: ResolvedBuild) -> list[str]:
+        name, holder = build.settings.item, build.pokemon.name
+        if name is None:
+            return []
+        item = ITEMS[name]
+        if not item.simulated:
+            return [f"{holder}'s {name} is not simulated. Its effect: {item.effect}."]
+        if not item.works_for(holder):
+            return [f"{name} does nothing on {holder}. Its effect: {item.effect}."]
+        return []
+
     def _build_notes(self, build: ResolvedBuild) -> list[str]:
-        notes = self._ability_notes(build)
+        notes = [*self._ability_notes(build), *self._item_notes(build)]
         if build.moves_given:
             for move in build.moves:
                 if not _is_damaging(move):
@@ -607,8 +652,8 @@ class BattleService:
             attacker.pokemon,
             defender.pokemon,
             move,
-            replace(attacker.settings, stages=duel.start_stages[index]),
-            replace(defender.settings, stages=duel.start_stages[1 - index]),
+            duel.opening_settings(index),
+            duel.opening_settings(1 - index),
             weather=duel.weather,
         )
         if hit is None:

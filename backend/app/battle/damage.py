@@ -4,6 +4,8 @@ Port of frontend/src/utils/pokemmoDamage.ts: the Compare page and the MCP server
 report the same numbers. backend/tests/fixtures/damage_parity.json is generated from the
 TypeScript engine and pins this module to it, so change both together and regenerate the
 fixture with `npm run build:damage-fixtures` in frontend/.
+
+Held items exist only here; without an item the results match the website.
 """
 
 from __future__ import annotations
@@ -11,6 +13,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, field, replace
 
+from app.battle.items import HeldItem, active_item
 from app.battle.type_chart import type_multiplier
 from app.schemas.domain import Move, Pokemon
 
@@ -97,6 +100,7 @@ class SideSettings:
     decreased_stat: str | None = None
     status: str = "none"
     ability: str | None = None
+    item: str | None = None
     spikes: int = 0
     stealth_rock: bool = False
 
@@ -135,12 +139,18 @@ class DamageCalculation:
     ability_modifiers: tuple[AbilityModifier, ...]
     ability_blocked_by: str | None
     sturdy_blocked_ohko: bool
+    sash_blocked_ohko: bool
+    item_multiplier: float
+    gem_used: bool
+    resist_berry_used: bool
+    item_blocked: bool
     spikes_damage: int
     stealth_rock_damage: int
     entry_hazard_damage: int
     weather_residual_damage: int
     status_residual_damage: int
     ability_residual_damage: int
+    item_residual_damage: int
     stab: float
     type_effectiveness: float
     rolls: tuple[int, ...]
@@ -184,6 +194,10 @@ def normalize_ability(ability: str | None) -> str | None:
 
 def weather_is_suppressed(*abilities: str | None) -> bool:
     return any(normalize_ability(ability) in WEATHER_SUPPRESSING_ABILITIES for ability in abilities)
+
+
+def held_item(pokemon: Pokemon, settings: SideSettings) -> HeldItem | None:
+    return active_item(settings.item, pokemon.name, normalize_ability(settings.ability))
 
 
 def effective_status(status: str, ability: str | None) -> str:
@@ -256,6 +270,10 @@ def calculate_stat(
             value *= 2
         elif ability == "quick-feet" and statused:
             value = math.floor(value * 1.5)
+
+    item = held_item(pokemon, settings)
+    if item is not None and stat in item.stats:
+        value = math.floor(value * item.stats[stat])
 
     if apply_status:
         if stat == "attack" and status == "burn" and ability != "guts":
@@ -423,6 +441,7 @@ def _roll_damage(
     critical_multiplier: float,
     status_multiplier: float,
     ability_modifiers: tuple[AbilityModifier, ...],
+    item_multipliers: tuple[float, ...],
 ) -> int:
     if type_effectiveness == 0:
         return 0
@@ -441,6 +460,8 @@ def _roll_damage(
         damage = _apply_modifier(damage, MODIFIER_HALF)
     for modifier in ability_modifiers:
         damage = _apply_decimal_modifier(damage, modifier.multiplier)
+    for multiplier in item_multipliers:
+        damage = _apply_decimal_modifier(damage, multiplier)
     return max(1, damage)
 
 
@@ -482,13 +503,25 @@ def ability_residual_damage(hp: int, weather: str, ability: str | None) -> int:
     return amount if divisor > 0 else -amount
 
 
+def item_residual_damage(pokemon: Pokemon, hp: int, item: HeldItem | None, ability: str | None) -> int:
+    """Positive values hurt, negative values heal."""
+    if item is None or item.name not in ("leftovers", "black-sludge"):
+        return 0
+    if item.name == "leftovers" or _has_type(pokemon, "poison"):
+        return -max(1, hp // 16)
+    return 0 if normalize_ability(ability) == "magic-guard" else max(1, hp // 8)
+
+
 def entry_hazard_damage(pokemon: Pokemon, hp: int, settings: SideSettings) -> tuple[int, int]:
     """(spikes, stealth rock) damage taken on switch-in."""
     ability = normalize_ability(settings.ability)
-    if ability == "magic-guard":
+    item = held_item(pokemon, settings)
+    item_name = item.name if item else None
+    if ability == "magic-guard" or item_name == "reinforced-boots":
         return 0, 0
     layers = min(3, max(0, settings.spikes))
     grounded = not _has_type(pokemon, "flying") and ability != "levitate"
+    grounded = grounded and item_name != "air-balloon"
     spikes = max(1, hp // {1: 8, 2: 6, 3: 4}[layers]) if layers and grounded else 0
     rock = 0
     if settings.stealth_rock:
@@ -537,24 +570,31 @@ def _ko_chances(
     max_hp: int,
     hp: int,
     hazard_damage: int,
-    sturdy_blocked: bool,
+    survives: bool,
     residual: int,
+    second_rolls: tuple[int, ...],
+    berry_heal: int,
+    berry_threshold: float,
 ) -> tuple[float, float]:
+    """`survives`: Sturdy or Focus Sash holds on at 1 HP. `second_rolls` can differ from the
+    first hit's when it used up a gem or berry."""
     hp_after_hazards = max(0, hp - hazard_damage)
     if hp_after_hazards <= 0:
         ohko = len(rolls)
-    elif sturdy_blocked:
+    elif survives:
         ohko = 0
     else:
         ohko = sum(1 for damage in rolls if damage >= hp_after_hazards)
 
     two_hko = 0
     for first in rolls:
-        first_hit = max_hp - 1 if sturdy_blocked and first >= max_hp else first
+        first_hit = max_hp - 1 if survives and first >= max_hp else first
         taken = hazard_damage + first_hit
+        if taken < hp and hp - taken <= berry_threshold:
+            taken = max(0, taken - berry_heal)
         taken = hp if taken >= hp else min(hp, max(0, taken + residual))
-        two_hko += sum(1 for second in rolls if taken + second >= hp)
-    return ohko / len(rolls) * 100, two_hko / len(rolls) ** 2 * 100
+        two_hko += sum(1 for second in second_rolls if taken + second >= hp)
+    return ohko / len(rolls) * 100, two_hko / (len(rolls) * len(second_rolls)) * 100
 
 
 def calculate_move_damage(
@@ -585,6 +625,15 @@ def calculate_move_damage(
     if profile.power is None or profile.type is None:
         return None
 
+    attacker_item = held_item(attacker, attacker_settings)
+    defender_item = held_item(defender, defender_settings)
+    move_type = profile.type.lower()
+    power = profile.power
+    gem_used = attacker_item is not None and attacker_item.gem == move_type and not move.true_damage
+    if move.name == "acrobatics" and attacker_settings.item is not None and not gem_used:
+        # The shared profile assumes the empty-handed power.
+        power //= 2
+
     visible_defender_ability = _active_defender_ability(attacker_ability, defender_ability)
     critical_blocked_by = (
         visible_defender_ability
@@ -603,11 +652,28 @@ def calculate_move_damage(
     blocked_by = _ability_blocks_move(
         move, profile.type, base_effectiveness, attacker_ability, defender_ability
     )
+    item_blocked = (
+        move_type == "ground"
+        and effectiveness > 0
+        and defender_item is not None
+        and defender_item.name == "air-balloon"
+    )
+    if item_blocked:
+        effectiveness = 0
+    if effectiveness == 0:
+        gem_used = False
+    resist_berry_used = (
+        defender_item is not None
+        and defender_item.resists == move_type
+        and (effectiveness > 1 or (move_type == "normal" and effectiveness > 0))
+        and not move.true_damage
+    )
     spikes, stealth_rock = entry_hazard_damage(defender, max_hp, defender_settings)
     hazards = min(hp, spikes + stealth_rock)
     weather_residual = weather_residual_damage(defender, max_hp, weather, defender_ability)
     status_residual = status_residual_damage(max_hp, defender_status, defender_ability)
     ability_residual = ability_residual_damage(max_hp, weather, defender_ability)
+    item_residual = item_residual_damage(defender, max_hp, defender_item, defender_ability)
 
     attack_stat = defense_stat = 0
     attack_name, defense_name = "fixed", "hp"
@@ -615,6 +681,8 @@ def calculate_move_damage(
     weather_multiplier: float = 1
     status_multiplier: float = 1
     modifiers: tuple[AbilityModifier, ...] = ()
+    item_multipliers: tuple[float, ...] = ()
+    power_multiplier: float = 1
     sturdy_blocks_ohko_move = False
 
     if move.true_damage:
@@ -680,8 +748,23 @@ def calculate_move_damage(
         modifiers = _ability_modifiers(
             move, profile.type, effectiveness, weather, attacker_ability, defender_ability
         )
+        if attacker_item is not None:
+            power_multiplier = (
+                1.5
+                if gem_used
+                else attacker_item.type_power.get(move_type, 1)
+                * attacker_item.category_power.get((move.category or "").lower(), 1)
+            )
+            if power_multiplier != 1:
+                power = _apply_decimal_modifier(power, power_multiplier)
+            item_multipliers += (attacker_item.damage,)
+            if effectiveness > 1:
+                item_multipliers += (attacker_item.super_effective_damage,)
+        if resist_berry_used:
+            item_multipliers += (0.5,)
+        item_multipliers = tuple(value for value in item_multipliers if value != 1)
         level_factor = 2 * attacker_settings.level // 5 + 2
-        base_damage = level_factor * profile.power * attack_stat // defense_stat // 50 + 2
+        base_damage = level_factor * power * attack_stat // defense_stat // 50 + 2
         rolls = tuple(
             _roll_damage(
                 base_damage,
@@ -692,25 +775,50 @@ def calculate_move_damage(
                 critical_multiplier,
                 status_multiplier,
                 modifiers,
+                item_multipliers,
             )
             for roll in RANDOM_ROLLS
         )
 
+    knocked_out_from_full = hp == max_hp and hazards == 0 and max(rolls) >= max_hp
     sturdy_blocked = sturdy_blocks_ohko_move or (
-        visible_defender_ability == "sturdy"
-        and hp == max_hp
-        and hazards == 0
-        and max(rolls) >= max_hp
+        visible_defender_ability == "sturdy" and knocked_out_from_full
+    )
+    sash_blocked = (
+        not sturdy_blocked
+        and knocked_out_from_full
+        and defender_item is not None
+        and defender_item.name == "focus-sash"
     )
     ohko = two_hko = 0.0
     if ko_chances:
+        second_rolls = rolls
+        if gem_used or resist_berry_used:
+            second = calculate_move_damage(
+                attacker,
+                defender,
+                move,
+                replace(attacker_settings, item=None) if gem_used else attacker_settings,
+                replace(defender_settings, item=None) if resist_berry_used else defender_settings,
+                weather=weather,
+                critical=critical,
+                ko_chances=False,
+            )
+            second_rolls = second.rolls if second else rolls
+        eats_berry = defender_item is not None and (
+            defender_item.name == "sitrus-berry"
+            or (defender_item.name == "enigma-berry" and effectiveness > 1)
+        )
         ohko, two_hko = _ko_chances(
             rolls,
             max_hp,
             hp,
             hazards,
-            sturdy_blocked,
-            weather_residual + status_residual + ability_residual,
+            sturdy_blocked or sash_blocked,
+            weather_residual + status_residual + ability_residual + item_residual,
+            second_rolls,
+            max(1, max_hp // 4) if eats_berry else 0,
+            max_hp / 2 if eats_berry and defender_item.name == "sitrus-berry" else max_hp,
         )
 
     return DamageCalculation(
@@ -721,7 +829,7 @@ def calculate_move_damage(
         defense_stat_name=defense_name,
         defender_hp=max_hp,
         defender_current_hp=hp,
-        effective_power=profile.power,
+        effective_power=power,
         effective_type=profile.type,
         weather=weather,
         weather_multiplier=weather_multiplier,
@@ -732,12 +840,18 @@ def calculate_move_damage(
         ability_modifiers=modifiers,
         ability_blocked_by=blocked_by,
         sturdy_blocked_ohko=sturdy_blocked,
+        sash_blocked_ohko=sash_blocked,
+        item_multiplier=power_multiplier * math.prod(item_multipliers),
+        gem_used=gem_used,
+        resist_berry_used=resist_berry_used,
+        item_blocked=item_blocked,
         spikes_damage=spikes,
         stealth_rock_damage=stealth_rock,
         entry_hazard_damage=hazards,
         weather_residual_damage=weather_residual,
         status_residual_damage=status_residual,
         ability_residual_damage=ability_residual,
+        item_residual_damage=item_residual,
         stab=stab,
         type_effectiveness=effectiveness,
         rolls=rolls,

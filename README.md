@@ -99,11 +99,13 @@ Then ask, for example:
 
 | Tool | Purpose |
 | --- | --- |
+| `get_battle_rules` | Standard PokeMMO PvP clauses and bans, dataset coverage |
 | `search_pokemon` | Find Pokemon by name, type, move, EV yield |
 | `get_pokemon` | Stats, abilities, type matchups |
 | `list_pokemon_moves` | Legal moves and how they are learned |
 | `search_moves` | Find moves by type, category, power, priority |
 | `get_move` | Move details, learners, TM purchase data |
+| `search_items` | Held items and their PokeMMO effects |
 | `find_hoenn_encounters` | Where to catch a Pokemon, or what lives in a location |
 | `calculate_damage` | Damage range and KO chances for one move |
 | `simulate_duel` | Monte Carlo 1v1 between two builds |
@@ -112,12 +114,22 @@ Then ask, for example:
 The `team_battle_plan` prompt walks an assistant through a full team matchup.
 
 Names are accepted in English or Italian. Moves and abilities are validated against the dataset. Anything
-left out of a build (EVs, nature, ability, moves) is assumed and listed in the response.
+left out of a build (EVs, nature, ability, item, moves) is assumed and listed in the response.
+
+### Battle rules
+
+Assistants start from PokeMMO's standard PvP clauses and bans. To play by other rules, say so in the chat;
+they replace the defaults:
+
+> Level 50, no tutor moves, no duplicate items, and we can swap two Pokemon between games.
+
+The defaults live in `backend/app/data/battle_rules.json`, which is edited by hand. It summarizes the
+PokeMMO wiki and records when that page was last updated.
 
 ### Simulation limits
 
-Duels are 1v1 damage races: no switching, held items, status or setup moves, or chance-based secondary
-effects. Recoil is applied, but not weighed when choosing a move. Win rates are matchup indicators, not battle predictions.
+Duels are 1v1 damage races: no switching, status or setup moves, or chance-based secondary effects. Held
+items are applied when given; the ones that cannot be simulated are accepted and reported. Recoil is applied, but not weighed when choosing a move. Win rates are matchup indicators, not battle predictions.
 
 Teams are limited to 12 Pokemon per side.
 

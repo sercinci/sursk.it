@@ -67,6 +67,9 @@ class PokemonBuild(_Input):
         default=None, description="Omit if unknown: simulations then cover every possible ability"
     )
     nature: str | None = Field(default=None, description="English nature name, e.g. 'jolly'")
+    item: str | None = Field(
+        default=None, description="Held item in English or Italian. Omit if none or unknown"
+    )
     evs: EvSpread | None = Field(
         default=None,
         description=(

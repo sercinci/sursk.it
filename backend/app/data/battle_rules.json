@@ -1,0 +1,24 @@
+{
+  "note": "PokeMMO's own ranked matchmaking and official tournaments. Clauses and bans change by season; the in-game PvP menu is authoritative.",
+  "source": "https://pokemmo.shoutwiki.com/wiki/PvP",
+  "source_updated": "2026-07-30",
+  "clauses": {
+    "evasion": "Evasion-raising moves have no effect. Bright Powder and Lax Incense are banned.",
+    "sleep": "Only one of the opponent's Pokemon can be asleep per match.",
+    "ohko": "One-hit KO moves have no effect.",
+    "species": "No two Pokemon of the same species in a party.",
+    "summon": "No summoned Pokemon."
+  },
+  "bans_all_tiers": ["Moody (ability)", "Shaymin", "Jirachi"],
+  "bans_by_tier": {
+    "OU": [
+      "Hydreigon with Draco Meteor",
+      "Garchomp with Swords Dance",
+      "Dugtrio with Arena Trap",
+      "Gallade with Sharpness",
+      "Reinforced Boots"
+    ],
+    "UU": ["Dugtrio with Arena Trap", "Gallade with Sharpness", "Reinforced Boots"],
+    "NU": ["Dugtrio with Arena Trap", "Gallade with Sharpness", "Reinforced Boots"]
+  }
+}
