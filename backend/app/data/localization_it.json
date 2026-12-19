@@ -2717,7 +2717,7 @@
       "description": "Il Pokémon acquisisce il tipo della mossa subita."
     },
     "competitive": {
-      "display_name": "Tenacia",
+      "display_name": "Competitivo",
       "description": "L’Attacco Speciale aumenta di molto quando le statistiche diminuiscono a causa di un nemico."
     },
     "compound-eyes": {
@@ -3049,7 +3049,7 @@
       "description": "Il Pokémon è protetto da un fumo chiaro che impedisce ai nemici di diminuire le sue statistiche."
     },
     "wind-rider": {
-      "display_name": "Vento Propizio",
+      "display_name": "Aeroporto",
       "description": "Nessuna descrizione disponibile."
     },
     "wonder-guard": {
@@ -3342,6 +3342,10 @@
     },
     "teravolt": {
       "display_name": "Teravolt",
+      "description": ""
+    },
+    "protean": {
+      "display_name": "Mutatipo",
       "description": ""
     }
   }

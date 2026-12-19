@@ -29,7 +29,9 @@ UNMODELED_DAMAGE_ABILITIES = {
     "adaptability",
     "analytic",
     "blaze",
+    "competitive",
     "overgrow",
+    "protean",
     "reckless",
     "rivalry",
     "sheer-force",
@@ -68,6 +70,7 @@ ENGINE_ABILITIES = frozenset(
         "swift-swim",
         "thick-fat",
         "tinted-lens",
+        "wind-rider",
         "wonder-guard",
     }
 )

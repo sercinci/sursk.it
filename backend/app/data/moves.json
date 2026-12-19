@@ -2291,6 +2291,17 @@
     "true_damage": false
   },
   {
+    "name": "hail",
+    "type": "ice",
+    "power": null,
+    "pp": 10,
+    "accuracy": null,
+    "category": "status",
+    "priority": 0,
+    "target_type": 10,
+    "true_damage": false
+  },
+  {
     "name": "hammer-arm",
     "type": "fighting",
     "power": 100,

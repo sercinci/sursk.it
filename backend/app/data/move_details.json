@@ -63773,6 +63773,573 @@
     ]
   },
   {
+    "name": "hail",
+    "description": "Changes the weather to a hailstorm for five turns.",
+    "learners": [
+      {
+        "pokemon_id": 54,
+        "pokemon_name": "psyduck",
+        "methods": [
+          {
+            "method": "tm",
+            "level": null
+          }
+        ],
+        "pokemon_sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/54.png"
+      },
+      {
+        "pokemon_id": 55,
+        "pokemon_name": "golduck",
+        "methods": [
+          {
+            "method": "tm",
+            "level": null
+          }
+        ],
+        "pokemon_sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/55.png"
+      },
+      {
+        "pokemon_id": 72,
+        "pokemon_name": "tentacool",
+        "methods": [
+          {
+            "method": "tm",
+            "level": null
+          }
+        ],
+        "pokemon_sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/72.png"
+      },
+      {
+        "pokemon_id": 73,
+        "pokemon_name": "tentacruel",
+        "methods": [
+          {
+            "method": "tm",
+            "level": null
+          }
+        ],
+        "pokemon_sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/73.png"
+      },
+      {
+        "pokemon_id": 116,
+        "pokemon_name": "horsea",
+        "methods": [
+          {
+            "method": "tm",
+            "level": null
+          }
+        ],
+        "pokemon_sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/116.png"
+      },
+      {
+        "pokemon_id": 118,
+        "pokemon_name": "goldeen",
+        "methods": [
+          {
+            "method": "tm",
+            "level": null
+          }
+        ],
+        "pokemon_sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/118.png"
+      },
+      {
+        "pokemon_id": 119,
+        "pokemon_name": "seaking",
+        "methods": [
+          {
+            "method": "tm",
+            "level": null
+          }
+        ],
+        "pokemon_sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/119.png"
+      },
+      {
+        "pokemon_id": 120,
+        "pokemon_name": "staryu",
+        "methods": [
+          {
+            "method": "tm",
+            "level": null
+          }
+        ],
+        "pokemon_sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/120.png"
+      },
+      {
+        "pokemon_id": 130,
+        "pokemon_name": "gyarados",
+        "methods": [
+          {
+            "method": "tm",
+            "level": null
+          }
+        ],
+        "pokemon_sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/130.png"
+      },
+      {
+        "pokemon_id": 170,
+        "pokemon_name": "chinchou",
+        "methods": [
+          {
+            "method": "tm",
+            "level": null
+          }
+        ],
+        "pokemon_sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/170.png"
+      },
+      {
+        "pokemon_id": 171,
+        "pokemon_name": "lanturn",
+        "methods": [
+          {
+            "method": "tm",
+            "level": null
+          }
+        ],
+        "pokemon_sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/171.png"
+      },
+      {
+        "pokemon_id": 183,
+        "pokemon_name": "marill",
+        "methods": [
+          {
+            "method": "tm",
+            "level": null
+          }
+        ],
+        "pokemon_sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/183.png"
+      },
+      {
+        "pokemon_id": 184,
+        "pokemon_name": "azumarill",
+        "methods": [
+          {
+            "method": "tm",
+            "level": null
+          }
+        ],
+        "pokemon_sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/184.png"
+      },
+      {
+        "pokemon_id": 222,
+        "pokemon_name": "corsola",
+        "methods": [
+          {
+            "method": "tm",
+            "level": null
+          }
+        ],
+        "pokemon_sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/222.png"
+      },
+      {
+        "pokemon_id": 258,
+        "pokemon_name": "mudkip",
+        "methods": [
+          {
+            "method": "tm",
+            "level": null
+          }
+        ],
+        "pokemon_sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/258.png"
+      },
+      {
+        "pokemon_id": 259,
+        "pokemon_name": "marshtomp",
+        "methods": [
+          {
+            "method": "tm",
+            "level": null
+          }
+        ],
+        "pokemon_sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/259.png"
+      },
+      {
+        "pokemon_id": 260,
+        "pokemon_name": "swampert",
+        "methods": [
+          {
+            "method": "tm",
+            "level": null
+          }
+        ],
+        "pokemon_sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/260.png"
+      },
+      {
+        "pokemon_id": 270,
+        "pokemon_name": "lotad",
+        "methods": [
+          {
+            "method": "tm",
+            "level": null
+          }
+        ],
+        "pokemon_sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/270.png"
+      },
+      {
+        "pokemon_id": 271,
+        "pokemon_name": "lombre",
+        "methods": [
+          {
+            "method": "tm",
+            "level": null
+          }
+        ],
+        "pokemon_sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/271.png"
+      },
+      {
+        "pokemon_id": 272,
+        "pokemon_name": "ludicolo",
+        "methods": [
+          {
+            "method": "tm",
+            "level": null
+          }
+        ],
+        "pokemon_sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/272.png"
+      },
+      {
+        "pokemon_id": 278,
+        "pokemon_name": "wingull",
+        "methods": [
+          {
+            "method": "tm",
+            "level": null
+          }
+        ],
+        "pokemon_sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/278.png"
+      },
+      {
+        "pokemon_id": 279,
+        "pokemon_name": "pelipper",
+        "methods": [
+          {
+            "method": "tm",
+            "level": null
+          }
+        ],
+        "pokemon_sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/279.png"
+      },
+      {
+        "pokemon_id": 298,
+        "pokemon_name": "azurill",
+        "methods": [
+          {
+            "method": "tm",
+            "level": null
+          }
+        ],
+        "pokemon_sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/298.png"
+      },
+      {
+        "pokemon_id": 318,
+        "pokemon_name": "carvanha",
+        "methods": [
+          {
+            "method": "tm",
+            "level": null
+          }
+        ],
+        "pokemon_sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/318.png"
+      },
+      {
+        "pokemon_id": 319,
+        "pokemon_name": "sharpedo",
+        "methods": [
+          {
+            "method": "tm",
+            "level": null
+          }
+        ],
+        "pokemon_sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/319.png"
+      },
+      {
+        "pokemon_id": 320,
+        "pokemon_name": "wailmer",
+        "methods": [
+          {
+            "method": "tm",
+            "level": null
+          }
+        ],
+        "pokemon_sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/320.png"
+      },
+      {
+        "pokemon_id": 321,
+        "pokemon_name": "wailord",
+        "methods": [
+          {
+            "method": "tm",
+            "level": null
+          }
+        ],
+        "pokemon_sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/321.png"
+      },
+      {
+        "pokemon_id": 325,
+        "pokemon_name": "spoink",
+        "methods": [
+          {
+            "method": "tm",
+            "level": null
+          }
+        ],
+        "pokemon_sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/325.png"
+      },
+      {
+        "pokemon_id": 326,
+        "pokemon_name": "grumpig",
+        "methods": [
+          {
+            "method": "tm",
+            "level": null
+          }
+        ],
+        "pokemon_sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/326.png"
+      },
+      {
+        "pokemon_id": 334,
+        "pokemon_name": "altaria",
+        "methods": [
+          {
+            "method": "tm",
+            "level": null
+          }
+        ],
+        "pokemon_sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/334.png"
+      },
+      {
+        "pokemon_id": 337,
+        "pokemon_name": "lunatone",
+        "methods": [
+          {
+            "method": "tm",
+            "level": null
+          }
+        ],
+        "pokemon_sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/337.png"
+      },
+      {
+        "pokemon_id": 339,
+        "pokemon_name": "barboach",
+        "methods": [
+          {
+            "method": "tm",
+            "level": null
+          }
+        ],
+        "pokemon_sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/339.png"
+      },
+      {
+        "pokemon_id": 340,
+        "pokemon_name": "whiscash",
+        "methods": [
+          {
+            "method": "tm",
+            "level": null
+          }
+        ],
+        "pokemon_sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/340.png"
+      },
+      {
+        "pokemon_id": 341,
+        "pokemon_name": "corphish",
+        "methods": [
+          {
+            "method": "tm",
+            "level": null
+          }
+        ],
+        "pokemon_sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/341.png"
+      },
+      {
+        "pokemon_id": 342,
+        "pokemon_name": "crawdaunt",
+        "methods": [
+          {
+            "method": "tm",
+            "level": null
+          }
+        ],
+        "pokemon_sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/342.png"
+      },
+      {
+        "pokemon_id": 349,
+        "pokemon_name": "feebas",
+        "methods": [
+          {
+            "method": "tm",
+            "level": null
+          }
+        ],
+        "pokemon_sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/349.png"
+      },
+      {
+        "pokemon_id": 350,
+        "pokemon_name": "milotic",
+        "methods": [
+          {
+            "method": "tm",
+            "level": null
+          }
+        ],
+        "pokemon_sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/350.png"
+      },
+      {
+        "pokemon_id": 351,
+        "pokemon_name": "castform",
+        "methods": [
+          {
+            "method": "tm",
+            "level": null
+          }
+        ],
+        "pokemon_sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/351.png"
+      },
+      {
+        "pokemon_id": 359,
+        "pokemon_name": "absol",
+        "methods": [
+          {
+            "method": "tm",
+            "level": null
+          }
+        ],
+        "pokemon_sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/359.png"
+      },
+      {
+        "pokemon_id": 361,
+        "pokemon_name": "snorunt",
+        "methods": [
+          {
+            "method": "tm",
+            "level": null
+          }
+        ],
+        "pokemon_sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/361.png"
+      },
+      {
+        "pokemon_id": 362,
+        "pokemon_name": "glalie",
+        "methods": [
+          {
+            "method": "tm",
+            "level": null
+          }
+        ],
+        "pokemon_sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/362.png"
+      },
+      {
+        "pokemon_id": 363,
+        "pokemon_name": "spheal",
+        "methods": [
+          {
+            "method": "tm",
+            "level": null
+          }
+        ],
+        "pokemon_sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/363.png"
+      },
+      {
+        "pokemon_id": 364,
+        "pokemon_name": "sealeo",
+        "methods": [
+          {
+            "method": "tm",
+            "level": null
+          }
+        ],
+        "pokemon_sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/364.png"
+      },
+      {
+        "pokemon_id": 365,
+        "pokemon_name": "walrein",
+        "methods": [
+          {
+            "method": "tm",
+            "level": null
+          }
+        ],
+        "pokemon_sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/365.png"
+      },
+      {
+        "pokemon_id": 366,
+        "pokemon_name": "clamperl",
+        "methods": [
+          {
+            "method": "tm",
+            "level": null
+          }
+        ],
+        "pokemon_sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/366.png"
+      },
+      {
+        "pokemon_id": 367,
+        "pokemon_name": "huntail",
+        "methods": [
+          {
+            "method": "tm",
+            "level": null
+          }
+        ],
+        "pokemon_sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/367.png"
+      },
+      {
+        "pokemon_id": 368,
+        "pokemon_name": "gorebyss",
+        "methods": [
+          {
+            "method": "tm",
+            "level": null
+          }
+        ],
+        "pokemon_sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/368.png"
+      },
+      {
+        "pokemon_id": 369,
+        "pokemon_name": "relicanth",
+        "methods": [
+          {
+            "method": "tm",
+            "level": null
+          }
+        ],
+        "pokemon_sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/369.png"
+      },
+      {
+        "pokemon_id": 370,
+        "pokemon_name": "luvdisc",
+        "methods": [
+          {
+            "method": "tm",
+            "level": null
+          }
+        ],
+        "pokemon_sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/370.png"
+      },
+      {
+        "pokemon_id": 378,
+        "pokemon_name": "regice",
+        "methods": [
+          {
+            "method": "tm",
+            "level": null
+          }
+        ],
+        "pokemon_sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/378.png"
+      },
+      {
+        "pokemon_id": 382,
+        "pokemon_name": "kyogre",
+        "methods": [
+          {
+            "method": "tm",
+            "level": null
+          }
+        ],
+        "pokemon_sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/382.png"
+      }
+    ]
+  },
+  {
     "name": "hammer-arm",
     "description": "Lowers user’s Speed by one stage.",
     "learners": [

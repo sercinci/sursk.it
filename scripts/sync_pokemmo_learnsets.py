@@ -48,9 +48,15 @@ MOVE_NAME_ALIASES = {
     "self-destruct": "selfdestruct",
     "smokescreen": "smoke-screen",
     "high-jump-kick": "hi-jump-kick",
-    "hail": "snowscape",
     "feint-attack": "faint-attack",
     "smelling-salts": "smelling-salt",
+}
+
+# The client numbers abilities added after generation 5 differently from PokeAPI.
+POKEMMO_ABILITY_SLUGS = {
+    545: "competitive",
+    547: "protean",
+    557: "wind-rider",
 }
 
 SOURCE_METHOD_MAP = {
@@ -320,7 +326,7 @@ def fetch_ability_id_map() -> dict[int, str]:
             continue
         ability_id = int(url.rstrip("/").split("/")[-1])
         ability_slug_by_id[ability_id] = name
-    return ability_slug_by_id
+    return ability_slug_by_id | POKEMMO_ABILITY_SLUGS
 
 
 def fetch_ability_description(ability_slug: str) -> str:
@@ -618,7 +624,10 @@ def source_abilities(
     for ability_id in ability_ids:
         ability_slug = ability_slug_by_id.get(ability_id)
         if not ability_slug:
-            continue
+            raise ValueError(
+                f"Unknown ability id {ability_id} on {source_row.get('name')}: "
+                "add it to POKEMMO_ABILITY_SLUGS"
+            )
         rows.append(
             {
                 "name": ability_slug,
@@ -732,6 +741,9 @@ def sync_move_catalog(
 
     for move_slug in sorted(missing & set(skill_move_rows)):
         added_rows.append(skill_move_rows[move_slug])
+        descriptions[move_slug] = extract_move_description(
+            fetch_json_url(f"https://pokeapi.co/api/v2/move/{move_id_by_slug[move_slug]}")
+        )
 
     rows_by_name = {str(move.get("name")).lower(): dict(move) for move in move_rows}
     updated_count = 0
