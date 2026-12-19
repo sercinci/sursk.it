@@ -84,3 +84,38 @@ def test_pokemmo_client_dump_learnsets_include_current_tm_sources() -> None:
         method.model_dump() for method in medicham_moves["fake-out"].methods
     ]
     assert {"method": "tm", "level": None} in fake_out_methods
+
+
+def test_hail_and_snowscape_are_separate_moves() -> None:
+    repository = load_repository()
+
+    psyduck_moves = {move.name: move for move in repository.list_pokemon_moves(54)}
+    assert {"hail", "snowscape"} <= set(psyduck_moves)
+    assert psyduck_moves["hail"].type == "ice"
+    assert psyduck_moves["hail"].category == "status"
+
+    for name in ("hail", "snowscape"):
+        detail = repository.get_move_detail(name)
+        assert detail is not None
+        assert detail.name == name
+
+    snorunt_moves = {move.name: move for move in repository.list_pokemon_moves(361)}
+    assert {method.method for method in snorunt_moves["hail"].methods} == {"tm"}
+    assert "level-up" in {
+        method.method for method in snorunt_moves["snowscape"].methods
+    }
+
+
+def test_abilities_with_pokemmo_specific_ids_are_kept() -> None:
+    repository = load_repository()
+
+    expected = {
+        39: "competitive",
+        275: "wind-rider",
+        350: "competitive",
+        352: "protean",
+    }
+    for pokemon_id, ability in expected.items():
+        pokemon = repository.get_pokemon(pokemon_id)
+        assert pokemon is not None
+        assert ability in {row.name for row in pokemon.abilities}

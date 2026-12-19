@@ -161,3 +161,25 @@ def test_repeated_species_get_distinct_ids(battle: BattleService) -> None:
     result = battle.analyze_teams([flygon, flygon], [flygon], MoveRules(), seed=1)
     assert [member["id"] for member in result["my_team"]] == ["flygon#1", "flygon#2"]
     assert "suggested_six" not in result
+
+
+def test_wind_rider_shiftry_blocks_hurricane(battle: BattleService) -> None:
+    result = battle.calculate_damage(
+        PokemonBuild(pokemon="pelipper"),
+        PokemonBuild(pokemon="shiftry"),
+        "hurricane",
+    )
+    blocked = {
+        row["defender_ability"]: row.get("blocked_by_ability") for row in result["results"]
+    }
+    assert blocked["wind-rider"] == "wind-rider"
+    assert any(blocker is None for blocker in blocked.values())
+
+
+def test_protean_is_reported_as_unmodeled(battle: BattleService) -> None:
+    result = battle.calculate_damage(
+        PokemonBuild(pokemon="kecleon", ability="protean"),
+        PokemonBuild(pokemon="shiftry"),
+        "ice-beam",
+    )
+    assert any("protean" in note for note in result["notes"])

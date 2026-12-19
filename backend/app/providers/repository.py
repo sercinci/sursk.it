@@ -98,7 +98,6 @@ GEN3_START = 252
 GEN3_END = 386
 
 MOVE_NAME_ALIASES = {
-    "hail": "snowscape",
     "feint-attack": "faint-attack",
     "self-destruct": "selfdestruct",
     "smelling-salts": "smelling-salt",
