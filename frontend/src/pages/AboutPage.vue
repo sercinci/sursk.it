@@ -91,6 +91,19 @@
     </article>
 
     <article class="card-surface rounded-2xl p-5">
+      <h2 class="font-display text-2xl font-semibold text-text">{{ t("about.login_title") }}</h2>
+      <p class="mt-3 text-sm leading-relaxed text-muted">
+        {{ t("about.login_body") }}
+        <a
+          href="https://uzora.gg"
+          target="_blank"
+          rel="noopener"
+          class="underline decoration-black/30 underline-offset-2 hover:decoration-black/60"
+        >uzora.gg</a>
+      </p>
+    </article>
+
+    <article class="card-surface rounded-2xl p-5">
       <h2 class="font-display text-2xl font-semibold text-text">{{ t("about.legal_title") }}</h2>
       <p class="mt-3 text-sm leading-relaxed text-muted">
         {{ t("about.legal_body_1") }}

@@ -34,6 +34,9 @@ const UI_MESSAGES: Record<AppLocale, Record<string, string>> = {
     "about.thanks_title": "Thank you",
     "about.thanks_body":
       "This project stands on top of a lot of excellent community work. These are some of the resources that helped shape it:",
+    "about.login_title": "Login",
+    "about.login_body":
+      "You log in to Sursk.it with an Uzora account. Uzora is one profile for your games on PC, PlayStation, Xbox and more:",
     "about.legal_title": "Legal info",
     "about.legal_body_1":
       "Pokémon © 2002–2026 Pokémon. © 1995–2026 Nintendo/Creatures Inc./GAME FREAK inc. ™, ® and Pokémon character names are trademarks of Nintendo.",
@@ -339,6 +342,9 @@ const UI_MESSAGES: Record<AppLocale, Record<string, string>> = {
     "about.thanks_title": "Ringraziamenti",
     "about.thanks_body":
       "Questo progetto si appoggia a molto del grande lavoro fatto dalla community. Queste sono alcune delle risorse che lo hanno aiutato a prendere forma:",
+    "about.login_title": "Login",
+    "about.login_body":
+      "Per accedere a Sursk.it usi un account Uzora. Uzora è un unico profilo per i tuoi giochi su PC, PlayStation, Xbox e altro:",
     "about.legal_title": "Informazioni legali",
     "about.legal_body_1":
       "Pokémon © 2002–2026 Pokémon. © 1995–2026 Nintendo/Creatures Inc./GAME FREAK inc. ™, ® e i nomi dei personaggi Pokémon sono marchi registrati di Nintendo.",
